@@ -7,7 +7,8 @@ import java.io.InputStream;
 import java.util.List;
 
 public interface ProductService {
-    PageImpl<Product> getProductList(int page, int size);
+    PageImpl<Product> getProduct(int page, int size);
+    List<Product> getAllProductById(List<String> ids);
 
     void deleteProduct(String productId);
 
@@ -19,5 +20,6 @@ public interface ProductService {
 
     List<Product> parseExcelFile(InputStream inputStream);
 
-    Product getProductList(String productId);
+    Product getProduct(String productId);
+    PageImpl<Product> getProductsByBrand(String brand, int page, int size);
 }

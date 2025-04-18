@@ -13,4 +13,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleCartException(CartException ex) {
         return new ResponseEntity<>(new ErrorResponse(ex.getMessage()), HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(ProductException.class)
+    public ResponseEntity<Object> handleProductException(ProductException e) {
+        return ResponseEntity.ok(new ErrorResponse(e.getMessage()));
+    }
 }

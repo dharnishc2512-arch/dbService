@@ -2,6 +2,7 @@ package com.shop.web.db.service;
 
 import com.shop.web.db.entity.Cart;
 import com.shop.web.db.entity.WishList;
+import com.shop.web.db.exception.CartException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
@@ -50,7 +51,7 @@ public class CustomMongoTemplate {
         if (cart != null && (cart.getCartItems() == null || cart.getCartItems().isEmpty())) {
             // If no items are left in the cart, delete the cart
             mongoTemplate.remove(query, Cart.class);
-            cart = new Cart();
+            cart = null;
         }
         return cart;
     }

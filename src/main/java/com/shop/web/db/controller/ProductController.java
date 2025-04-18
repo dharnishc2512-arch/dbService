@@ -24,7 +24,7 @@ public class ProductController {
 
     @GetMapping("/product/get")
     public Product getProduct(@RequestParam String productId) {
-        return productService.getProductList(productId);
+        return productService.getProduct(productId);
     }
 
     @PutMapping("/product/update")
@@ -34,7 +34,12 @@ public class ProductController {
 
     @GetMapping("/product/getAll")
     public PageImpl<Product> getAllProducts(@RequestParam int page, @RequestParam int size) {
-        return productService.getProductList(page,size);
+        return productService.getProduct(page, size);
+    }
+
+    @PostMapping("/product/getAllById")
+    public List<Product> getAllProducts(@RequestBody List<String> ids) {
+        return productService.getAllProductById(ids);
     }
 
     @DeleteMapping("/product/{productId}")
@@ -45,10 +50,17 @@ public class ProductController {
     }
 
     @GetMapping("/product")
-    public ResponseEntity<PageImpl<Product>> getProductWithQuery(@RequestParam String query,
+    public ResponseEntity<PageImpl<Product>> getProductWithQuery(@RequestParam(required = false) String query,
+                                                                 @RequestParam(required = false) String brand,
                                                                  @RequestParam int page,
                                                                  @RequestParam int size) {
-        return new ResponseEntity<>(productService.getProductByText(query,page,size), HttpStatus.OK);
+        PageImpl<Product> product;
+        if (query != null) {
+            product = productService.getProductByText(query, page, size);
+        } else {
+            product = productService.getProductsByBrand(brand, page, size);
+        }
+        return new ResponseEntity<>(product, HttpStatus.OK);
     }
 
     @PostMapping("/upload")

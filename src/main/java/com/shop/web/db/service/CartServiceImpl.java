@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
 import java.util.Optional;
 
 @Slf4j
@@ -33,7 +34,6 @@ public class CartServiceImpl implements CartService {
                     cartOptional.get().getCartItems().add(cartRequest.getCartItem());
                     cart = cartRepository.save(cartOptional.get());
                 } else {
-                    log.info("Item is already in the cart");
                     throw new CartException("Item is already in the cart");
                 }
             } else {
@@ -47,7 +47,15 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public Cart deleteProductsInCart(String userId, String productIds) {
-        return customMongoTemplate.deleteProductInCart(userId, productIds);
+        try {
+            Cart cart = customMongoTemplate.deleteProductInCart(userId, productIds);
+            if (Objects.isNull(cart)) {
+                throw new CartException("Cart Is Empty");
+            }
+            return cart;
+        } catch (Exception e) {
+            throw new CartException(e.getMessage());
+        }
     }
 
     @Override
@@ -57,11 +65,15 @@ public class CartServiceImpl implements CartService {
 
     @Override
     public Cart updateProductQuantity(String userId, String productId, int newQuantity) {
-        return customMongoTemplate.updateItemQuantity(userId, productId, newQuantity);
+        try {
+            return customMongoTemplate.updateItemQuantity(userId, productId, newQuantity);
+        } catch (Exception e) {
+            throw new CartException(e.getMessage());
+        }
     }
 
     @Override
     public Cart getCart(String userId) {
-        return cartRepository.findById(userId).get();
+        return cartRepository.findById(userId).orElseGet(Cart::new);
     }
 }

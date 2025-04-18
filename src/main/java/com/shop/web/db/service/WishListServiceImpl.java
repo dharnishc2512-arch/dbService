@@ -38,6 +38,7 @@ public class WishListServiceImpl implements WishListService {
 
     @Override
     public WishList getAllFavorites(String userId) {
-        return wishListRepository.findById(userId).get();
+        Optional<WishList> byId = wishListRepository.findById(userId);
+        return byId.orElseGet(WishList::new);
     }
 }
